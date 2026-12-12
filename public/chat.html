@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head><title>Lab 4 Chat Test</title></head>
+<body>
+  <h3>Room: general</h3>
+  <input id="username" placeholder="Your name (e.g. Aditi)" />
+  <input id="msg" placeholder="Type a message..." />
+  <button onclick="send()">Send</button>
+  <ul id="messages"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    socket.emit('joinRoom', 'general');
+
+    function send() {
+      const username = document.getElementById('username').value || 'Anonymous';
+      const message = document.getElementById('msg').value;
+      socket.emit('sendMessage', { room: 'general', username, message });
+      document.getElementById('msg').value = '';
+    }
+
+    socket.on('receiveMessage', ({ username, message }) => {
+      const li = document.createElement('li');
+      li.textContent = `${username}: ${message}`;
+      document.getElementById('messages').appendChild(li);
+    });
+  </script>
+</body>
+</html>
